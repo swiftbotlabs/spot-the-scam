@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e1a">
+<meta name="description" content="Spot the Scam — a fast, mobile-first game that trains you to catch modern scams and AI-powered deception. Tap the red flags, call it safe or scam, beat your streak.">
+<title>Spot the Scam — train your eye for AI-era fraud</title>
+<style>
+  :root{
+    --bg:#0a0e1a;
+    --bg2:#0d1324;
+    --surface:#141b30;
+    --surface2:#1b2440;
+    --line:#2a365c;
+    --line-soft:#212b48;
+    --ink:#eef2fb;
+    --muted:#9fabcb;
+    --muted2:#7e8bad;
+    --mint:#3ee9c6;
+    --mint-ink:#0a2a24;
+    --cyan:#56c7ff;
+    --violet:#9b8cff;
+    --amber:#ffc24d;
+    --rose:#ff6b7f;
+    --green:#49e08a;
+    --shadow:0 18px 50px -20px rgba(0,0,0,.75);
+    --r:18px;
+    --r-sm:12px;
+    --maxw:560px;
+    --fs:clamp(16px,4.2vw,18px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(1100px 620px at 82% -8%, rgba(86,199,255,.14), transparent 60%),
+      radial-gradient(900px 560px at 8% 4%, rgba(155,140,255,.13), transparent 58%),
+      radial-gradient(1000px 700px at 50% 112%, rgba(62,233,198,.10), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-size:var(--fs);
+    line-height:1.5;
+    min-height:100vh;
+    min-height:100dvh;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:18px 16px 40px;min-height:100dvh;display:flex;flex-direction:column}
+  .screen{display:none;flex:1;flex-direction:column;animation:fade .32s ease both}
+  .screen.active{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+  @keyframes sweep{to{background-position:200% 0}}
+
+  /* ---------- top brand bar ---------- */
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .logo{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;
+    background:linear-gradient(145deg,var(--mint),var(--cyan));color:var(--mint-ink);box-shadow:0 6px 18px -6px rgba(62,233,198,.6)}
+  .logo svg{width:20px;height:20px}
+  .brand b{font-size:15px;letter-spacing:.2px}
+  .brand span{color:var(--muted);font-size:12.5px;display:block;line-height:1.2;font-weight:500}
+
+  /* ---------- home ---------- */
+  .hero{text-align:center;padding:20px 4px 6px;animation:pop .5s ease both}
+  .kicker{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;letter-spacing:.4px;
+    text-transform:uppercase;color:var(--mint);background:rgba(62,233,198,.1);border:1px solid rgba(62,233,198,.28);
+    padding:6px 12px;border-radius:999px}
+  .kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint)}
+  h1{font-size:clamp(34px,10.5vw,52px);line-height:1.02;letter-spacing:-1.3px;margin:18px 0 12px;font-weight:800}
+  h1 .g{background:linear-gradient(100deg,var(--mint),var(--cyan) 55%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:clamp(15px,4vw,17px);max-width:30ch;margin:0 auto 22px}
+  .stats-row{display:flex;gap:10px;justify-content:center;margin:22px 0 4px;flex-wrap:wrap}
+  .stat{background:var(--surface);border:1px solid var(--line-soft);border-radius:14px;padding:12px 14px;min-width:92px}
+  .stat b{display:block;font-size:22px;font-weight:800;background:linear-gradient(120deg,var(--mint),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat small{color:var(--muted);font-size:11.5px;letter-spacing:.3px;text-transform:uppercase}
+
+  .how{background:linear-gradient(180deg,var(--surface),rgba(20,27,48,.4));border:1px solid var(--line-soft);
+    border-radius:var(--r);padding:16px;margin:24px 0;text-align:left}
+  .how h2{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:12px;font-weight:700}
+  .steps{display:grid;gap:12px}
+  .step{display:flex;gap:12px;align-items:flex-start}
+  .num{flex:none;width:26px;height:26px;border-radius:8px;background:var(--surface2);border:1px solid var(--line);
+    display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--cyan)}
+  .step p{font-size:14.5px;color:var(--ink)}
+  .step p em{color:var(--mint);font-style:normal;font-weight:600}
+
+  /* ---------- buttons ---------- */
+  .btn{appearance:none;border:0;font:inherit;font-weight:700;cursor:pointer;border-radius:14px;
+    padding:16px 20px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    transition:transform .12s ease,box-shadow .2s ease,filter .2s ease;letter-spacing:.2px}
+  .btn:active{transform:translateY(1px) scale(.995)}
+  .btn-primary{background:linear-gradient(120deg,var(--mint),var(--cyan));color:var(--mint-ink);
+    box-shadow:0 14px 30px -12px rgba(62,233,198,.75);font-size:17px}
+  .btn-primary:hover{filter:brightness(1.05)}
+  .btn-ghost{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+  .btn-ghost:hover{background:#222d50}
+  .btn:focus-visible,.tok:focus-visible,.verdict:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+
+  /* ---------- round ---------- */
+  .topbar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .prog{flex:1;height:8px;border-radius:999px;background:var(--surface2);overflow:hidden;border:1px solid var(--line-soft)}
+  .prog i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--mint),var(--cyan));
+    width:0;transition:width .4s ease}
+  .meta{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .streak{display:inline-flex;align-items:center;gap:5px;color:var(--amber);font-weight:800;font-size:14px}
+  .streak.hide{visibility:hidden}
+
+  .card{background:linear-gradient(180deg,var(--surface),var(--bg2));border:1px solid var(--line);
+    border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;animation:pop .35s ease both}
+  .chead{display:flex;align-items:center;gap:11px;padding:14px 16px;border-bottom:1px solid var(--line-soft);
+    background:rgba(255,255,255,.015)}
+  .chan-ic{width:40px;height:40px;border-radius:11px;flex:none;display:grid;place-items:center;color:#fff}
+  .chan-ic svg{width:21px;height:21px}
+  .chead .t1{font-weight:700;font-size:15px;line-height:1.2}
+  .chead .t2{color:var(--muted);font-size:12.5px;line-height:1.3}
+  .chan-tag{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;
+    color:var(--muted);background:var(--surface2);border:1px solid var(--line);padding:5px 9px;border-radius:8px;white-space:nowrap}
+
+  .msg{padding:17px 16px 18px;font-size:15.5px;line-height:1.62}
+  .msg .subject{font-weight:700;font-size:16px;margin-bottom:9px;color:var(--ink);display:block}
+  .msg p{margin:0 0 10px}
+  .msg p:last-child{margin-bottom:0}
+  .msg .sig{color:var(--muted);font-size:14px}
+  .bubble{background:var(--surface2);border:1px solid var(--line-soft);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+  .bubble.them{border-bottom-left-radius:4px}
+  .transcript .line{display:flex;gap:9px;margin-bottom:9px}
+  .transcript .who{flex:none;font-weight:700;color:var(--cyan);font-size:13px;width:52px;padding-top:1px}
+  .urlbar{display:flex;align-items:center;gap:8px;background:#0a1020;border:1px solid var(--line);border-radius:10px;
+    padding:9px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;margin:4px 0 10px;overflow-x:auto}
+  .urlbar svg{width:15px;height:15px;flex:none;color:var(--muted)}
+  .popup{background:#0a1020;border:1px solid var(--rose);border-radius:12px;overflow:hidden;margin:2px 0 10px}
+  .popup .bar{background:rgba(255,107,127,.14);padding:8px 12px;font-size:13px;font-weight:700;color:var(--rose);
+    display:flex;align-items:center;gap:7px}
+  .popup .bd{padding:12px 14px;font-size:14.5px}
+
+  /* tappable tokens */
+  .tok{display:inline;cursor:pointer;border-radius:6px;padding:1px 3px;margin:0 -1px;
+    background:rgba(255,255,255,.055);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);
+    transition:background .15s ease,box-shadow .15s ease,color .15s ease;-webkit-tap-highlight-color:transparent}
+  .tok:hover{background:rgba(86,199,255,.16)}
+  .tok[aria-pressed="true"]{background:rgba(255,194,77,.2);box-shadow:inset 0 0 0 1.5px var(--amber);color:#ffe3a6}
+  /* reveal states */
+  .tok.r-hit{background:rgba(73,224,138,.22)!important;box-shadow:inset 0 0 0 1.5px var(--green)!important;color:#bff6d4!important;cursor:default}
+  .tok.r-miss{background:rgba(255,107,127,.16)!important;box-shadow:inset 0 0 0 1.5px var(--rose)!important;color:#ffc2cc!important;cursor:default}
+  .tok.r-false{background:rgba(255,194,77,.14)!important;box-shadow:inset 0 0 0 1.5px var(--amber)!important;color:#ffe3a6!important;cursor:default}
+  .tok.r-off{background:transparent!important;box-shadow:none!important;cursor:default}
+
+  .hint{display:flex;align-items:center;gap:8px;justify-content:center;color:var(--muted);font-size:13px;
+    padding:12px 8px 4px;text-align:center}
+  .hint b{color:var(--mint);font-weight:700}
+  .hint .cnt{color:var(--amber);font-weight:800}
+
+  /* verdict buttons */
+  .verdicts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .verdict{appearance:none;font:inherit;cursor:pointer;border-radius:16px;padding:16px 12px;font-weight:800;font-size:16px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .12s ease,filter .2s,background .2s;
+    border:1.5px solid var(--line)}
+  .verdict:active{transform:translateY(1px) scale(.99)}
+  .verdict svg{width:24px;height:24px}
+  .v-safe{background:rgba(73,224,138,.09);border-color:rgba(73,224,138,.4);color:var(--green)}
+  .v-safe:hover{background:rgba(73,224,138,.17)}
+  .v-scam{background:rgba(255,107,127,.09);border-color:rgba(255,107,127,.4);color:var(--rose)}
+  .v-scam:hover{background:rgba(255,107,127,.17)}
+  .verdict small{font-weight:600;font-size:12px;color:var(--muted);letter-spacing:.2px}
+
+  /* feedback */
+  .fb{margin-top:14px;border-radius:var(--r);padding:16px;border:1px solid var(--line);animation:pop .3s ease both}
+  .fb.good{background:linear-gradient(180deg,rgba(73,224,138,.12),rgba(73,224,138,.03));border-color:rgba(73,224,138,.45)}
+  .fb.bad{background:linear-gradient(180deg,rgba(255,107,127,.12),rgba(255,107,127,.03));border-color:rgba(255,107,127,.45)}
+  .fb .head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .fb .badge{width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center;color:#071018}
+  .fb.good .badge{background:var(--green)}
+  .fb.bad .badge{background:var(--rose)}
+  .fb .badge svg{width:18px;height:18px}
+  .fb .verdict-line{font-weight:800;font-size:16px}
+  .fb .verdict-line small{display:block;font-weight:600;font-size:12.5px;color:var(--muted);margin-top:1px}
+  .fb .expl{font-size:14.5px;color:var(--ink);line-height:1.58}
+  .fb .expl strong{color:var(--mint)}
+  .scoreline{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+  .chip{font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:999px;border:1px solid var(--line);
+    background:var(--surface2);color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+  .chip b{color:var(--ink)}
+  .chip.pts{color:var(--mint-ink);background:linear-gradient(120deg,var(--mint),var(--cyan));border:0}
+
+  .kbd{display:none}
+  @media (min-width:600px){.kbd{display:inline}}
+
+  /* results */
+  .result-head{text-align:center;padding:10px 0 4px}
+  .rank{font-size:clamp(28px,8vw,40px);font-weight:800;letter-spacing:-.8px;margin:6px 0 2px}
+  .rank.g{background:linear-gradient(110deg,var(--mint),var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .rank-sub{color:var(--muted);font-size:14.5px;max-width:34ch;margin:0 auto}
+  .cardshot{margin:18px auto;width:100%;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);display:block}
+  .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+  .rc{background:var(--surface);border:1px solid var(--line-soft);border-radius:14px;padding:14px 8px;text-align:center}
+  .rc b{display:block;font-size:24px;font-weight:800;color:var(--mint)}
+  .rc small{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.3px}
+  .actions{display:grid;gap:10px;margin-top:6px}
+  .foot{text-align:center;color:var(--muted2);font-size:12px;margin-top:22px;line-height:1.6}
+  .foot b{color:var(--muted)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--surface2);
+    border:1px solid var(--line);color:var(--ink);padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600;
+    box-shadow:var(--shadow);opacity:0;transition:.25s;pointer-events:none;z-index:50}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9.2 12l2 2 3.6-4"/></svg>
+    </span>
+    <div>
+      <b>Spot the Scam</b>
+      <span>by Swift Bot Labs</span>
+    </div>
+  </div>
+
+  <!-- ================= HOME ================= -->
+  <section id="s-home" class="screen active" aria-labelledby="h-title">
+    <div class="hero">
+      <span class="kicker"><span class="dot"></span>Fraud-spotting trainer</span>
+      <h1 id="h-title">Can you beat the<br><span class="g">scammers?</span></h1>
+      <p class="sub">Real-world messages — phishing, deepfakes, AI voice clones. Find the red flags before they find you.</p>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat"><b>16</b><small>Scenarios</small></div>
+      <div class="stat"><b>13</b><small>Scam types</small></div>
+      <div class="stat"><b>~3 min</b><small>Per round</small></div>
+    </div>
+
+    <div class="how">
+      <h2>How it works</h2>
+      <div class="steps">
+        <div class="step"><span class="num">1</span><p>Read the message, then <em>tap the words</em> that look like warning signs.</p></div>
+        <div class="step"><span class="num">2</span><p>Call it <em>Safe</em> or <em>Scam</em>. Score points for the right verdict <em>and</em> every red flag you caught.</p></div>
+        <div class="step"><span class="num">3</span><p>Build a streak. Get a plain-English breakdown after every message — no punishment, just training.</p></div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="start" type="button">
+      Start training
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+    <p class="foot">Everything stays on your device. No sign-up, no tracking, works offline.<br><b>A Swift Bot Labs game.</b></p>
+  </section>
+
+  <!-- ================= ROUND ================= -->
+  <section id="s-round" class="screen" aria-labelledby="round-label">
+    <div class="topbar">
+      <div class="prog"><i id="prog-bar"></i></div>
+      <span class="meta" id="round-label">Round <span id="r-cur">1</span>/<span id="r-tot">8</span></span>
+      <span class="streak hide" id="streak" aria-live="off"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg><span id="streak-n">0</span></span>
+    </div>
+
+    <div class="card">
+      <div class="chead">
+        <span class="chan-ic" id="chan-ic" aria-hidden="true"></span>
+        <div>
+          <div class="t1" id="chan-from">Sender</div>
+          <div class="t2" id="chan-sub">detail</div>
+        </div>
+        <span class="chan-tag" id="chan-tag">EMAIL</span>
+      </div>
+      <div class="msg" id="msg" role="group" aria-label="Message to inspect. Activate a highlighted phrase to flag it as suspicious."></div>
+    </div>
+
+    <p class="hint" id="hint"><span>Tap the <b>suspicious phrases</b> — flagged: <span class="cnt" id="sel-n">0</span></span></p>
+
+    <div class="verdicts" id="verdicts">
+      <button class="verdict v-safe" id="v-safe" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9.3 12l1.8 1.8L15 9.6"/></svg>
+        Safe<small>legit message<span class="kbd"> · press S</span></small>
+      </button>
+      <button class="verdict v-scam" id="v-scam" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+        Scam<small>it's a trap<span class="kbd"> · press K</span></small>
+      </button>
+    </div>
+
+    <div id="fb-mount" aria-live="polite"></div>
+  </section>
+
+  <!-- ================= RESULTS ================= -->
+  <section id="s-result" class="screen" aria-labelledby="res-title">
+    <div class="result-head">
+      <span class="kicker"><span class="dot"></span>Training complete</span>
+      <div class="rank g" id="rank" >Sharp Eye</div>
+      <p class="rank-sub" id="rank-sub">You caught most of them.</p>
+    </div>
+
+    <canvas class="cardshot" id="share-canvas" width="1080" height="1080" role="img" aria-label="Your result card"></canvas>
+
+    <div class="result-grid">
+      <div class="rc"><b id="r-score">0</b><small>Score</small></div>
+      <div class="rc"><b id="r-acc">0%</b><small>Verdicts</small></div>
+      <div class="rc"><b id="r-flags">0/0</b><small>Red flags</small></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="dl" type="button">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+        Download result card
+      </button>
+      <button class="btn btn-ghost" id="again" type="button">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 019-9 9 9 0 018 5M21 4v4h-4M21 12a9 9 0 01-9 9 9 9 0 01-8-5M3 20v-4h4"/></svg>
+        Play again (new mix)
+      </button>
+    </div>
+    <p class="foot">Share your score and challenge a friend. The scenarios are simulated and safe — the lessons are real.<br><b>Spot the Scam — Swift Bot Labs</b></p>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   Spot the Scam — Swift Bot Labs
+   Self-contained, no network, no storage, no dependencies.
+   ============================================================ */
+
+/* ---- channel visuals ---------------------------------------------------- */
+const CH = {
+  email:  {tag:"EMAIL",   bg:"#2f6df6", ic:'<path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/>'},
+  sms:    {tag:"SMS",     bg:"#3bb46b", ic:'<path d="M4 5h16v11H9l-4 4V5z"/>'},
+  web:    {tag:"WEBSITE", bg:"#8a79ff", ic:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'},
+  social: {tag:"SOCIAL",  bg:"#d94fb0", ic:'<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>'},
+  call:   {tag:"PHONE CALL", bg:"#e8663c", ic:'<path d="M5 4h4l1 5-2 1a12 12 0 006 6l1-2 5 1v4a2 2 0 01-2 2A17 17 0 013 6a2 2 0 012-2z"/>'},
+  chat:   {tag:"DM / CHAT", bg:"#1aa5c9", ic:'<path d="M4 5h16v10H12l-5 4v-4H4z"/>'},
+  popup:  {tag:"POP-UP",  bg:"#e04b5e", ic:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><circle cx="7" cy="6.5" r=".6" fill="currentColor"/>'},
+  invoice:{tag:"INVOICE", bg:"#c99a2e", ic:'<path d="M6 3h9l3 3v15l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6M9 16h4"/>'}
+};
+
+/* ---- scenarios: body parts; objects are tappable ------------------------
+   {t:"text", f:true,  r:"why it's a red flag"}  -> real red flag
+   {t:"text", f:false, r:"why this is actually fine"} -> decoy / reassuring
+   plain strings are not tappable.
+   Use {br:true} for a paragraph break, {sig:"..."} for a muted signature,
+   {sub:"..."} for an email subject line.
+--------------------------------------------------------------------------- */
+const POOL = [
+  { ch:"email", from:"Billing · NorthBay Savings", sub:"security@northbay-alerts.help",
+    isScam:true, type:"Phishing email",
+    body:[
+      {sub:"⚠ Your account has been temporarily suspended"},
+      "Dear Valued Customer, we detected an ",
+      {t:"unusual sign-in from a new device",f:true,r:"Vague 'unusual activity' with no specifics is the classic phishing hook — it manufactures fear."},
+      ". For your protection your account is locked.",{br:true},
+      "You must ",
+      {t:"verify your identity within 24 hours",f:true,r:"Artificial urgency and a deadline pressure you to act before you think."},
+      " or your funds will be ",
+      {t:"permanently frozen",f:true,r:"Threatening to destroy your account/money is a pressure tactic real banks don't use over email links."},
+      ".",{br:true},
+      "Confirm here: ",
+      {t:"northbay-alerts.help/verify-now",f:true,r:"Look at the domain: your real bank is not 'northbay-alerts.help'. Lookalike domains are the #1 phishing tell."},
+      {br:true},
+      {sig:"Sincerely, The Security Team"}
+    ],
+    expl:"Classic phishing. The <strong>off-brand domain</strong>, the <strong>24-hour threat</strong>, and the vague 'unusual activity' are built to panic you into clicking. Real banks never ask you to 'verify' via an email link — log in yourself or call the number on your card."
+  },
+
+  { ch:"sms", from:"+1 (862) 555-0147", sub:"Text message",
+    isScam:true, type:"Smishing (SMS)",
+    body:[
+      {bubble:true,parts:[
+        "USPS: Your package is on hold. A ",
+        {t:"$0.30 unpaid shipping fee",f:true,r:"A tiny fee makes you drop your guard — and hands over your card details, which is the real goal."},
+        " is required. Pay now or the parcel is ",
+        {t:"returned to sender in 12 hours",f:true,r:"Countdown pressure. Carriers don't scrap parcels over 30 cents in 12 hours."},
+        ": ",
+        {t:"usps-redelivery.top/pay",f:true,r:"'.top' and a redelivery subdomain — the postal service doesn't use random cheap domains. Lookalike link."}
+      ]},
+      {sig:"Reply STOP to opt out"}
+    ],
+    expl:"A smishing 'fee trap'. The <strong>trivial fee</strong> + <strong>12-hour threat</strong> + <strong>fake link</strong> exist to capture your card. Were you even expecting a parcel? Track deliveries only in the carrier's official app."
+  },
+
+  { ch:"web", from:"Sign in to continue", sub:"paypa1-secure.account-login.com",
+    isScam:true, type:"Lookalike / typosquat URL",
+    body:[
+      "You followed a link and landed on this login page:",
+      {urlbar:true, parts:[
+        {t:"https://paypa1-secure.account-login.com",f:true,r:"'paypa1' with a digit 1 instead of 'l', and the real brand is NOT the main domain — 'account-login.com' is. Typosquatting."}
+      ]},
+      "The page shows the familiar logo and asks for your ",
+      {t:"email, password, and full card number",f:true,r:"A login page should never ask for your full card number up front. That's harvesting, not signing in."},
+      " to 'confirm it's really you'.",{br:true},
+      "There is a ",
+      {t:"green padlock in the address bar",f:false,r:"A padlock only means the connection is encrypted — scammers get free certificates too. It does NOT mean the site is trustworthy."},
+      "."
+    ],
+    expl:"Typosquatting. The domain is the giveaway: read it right-to-left — the real owner is <strong>account-login.com</strong>, not the brand. The <strong>'1' for 'l'</strong> and the request for your <strong>full card</strong> seal it. The padlock means nothing here."
+  },
+
+  { ch:"social", from:"@Elonn_Official_Giveaway", sub:"Promoted · 2m",
+    isScam:true, type:"Crypto giveaway",
+    body:[
+      "🚀 To celebrate 100M users we're giving back! ",
+      {t:"Send 0.1 ETH to the address below and get 1 ETH back",f:true,r:"'Send money to get more back' is NEVER real. No one doubles your crypto for free."},
+      " — instantly!",{br:true},
+      {t:"First 500 wallets only",f:true,r:"Fake scarcity to rush you past your common sense."},
+      ". Verified ✔️ on a ",
+      {t:"handle with an extra 'n' in the name",f:true,r:"Impersonation handle (@Elonn_…). Verified checks and logos are trivial to fake or buy."},
+      ".",{br:true},
+      "10,000 people already received payouts! 🎉"
+    ],
+    expl:"The oldest crypto scam online. <strong>Doubling your money</strong> is mathematically impossible as a giveaway; the <strong>impersonation handle</strong> and <strong>fake scarcity</strong> do the rest. Any transfer is gone forever — crypto is irreversible."
+  },
+
+  { ch:"social", from:"LIVE: Tesla AI Day — Investor Stream", sub:"1.2M watching · LIVE",
+    isScam:true, type:"Deepfake video giveaway",
+    body:[
+      "A livestream shows a ",
+      {t:"familiar CEO on stage announcing a crypto event",f:true,r:"Deepfake video: the face and voice are AI-cloned from real footage. A 'live' event you never heard of is the tell."},
+      ".",{br:true},
+      '"Scan the QR on screen and deposit — ',
+      {t:"everything you send is doubled and returned",f:true,r:"Same impossible 'double your deposit' promise, now dressed up as a live keynote."},
+      '."',{br:true},
+      "The stream is a ",
+      {t:"loop of old footage with a fresh timestamp",f:true,r:"Reused footage on repeat + a live counter is how fake 'streams' run 24/7."},
+      " and comments are disabled."
+    ],
+    expl:"An AI <strong>deepfake</strong> giveaway. The cloned face/voice feel convincing, but the <strong>'double your deposit' promise</strong> and the <strong>looping footage</strong> expose it. Rule of thumb: a real company never asks you to send crypto to 'receive' crypto."
+  },
+
+  { ch:"call", from:"Unknown number", sub:"Voicemail transcript · 0:41",
+    isScam:true, type:"AI voice-clone emergency",
+    body:[
+      {transcript:true, lines:[
+        {who:"Caller", parts:[
+          '"',{t:"Mom, it's me — I'm in trouble",f:true,r:"Opens without a name so you supply it ('is that you, Jamie?') — then the cloned voice just agrees."},
+          ". I had an accident and I'm at the police station."
+        ]},
+        {who:"Caller", parts:[
+          "Please ",
+          {t:"don't tell Dad",f:true,r:"Isolating you from people who'd sanity-check the story is a core manipulation move."},
+          ". My lawyer needs ",
+          {t:"$4,000 in gift cards",f:true,r:"No real lawyer, court or hospital is ever paid in gift cards. This is a 100% scam signature."},
+          " for bail right now."
+        ]},
+        {who:"Caller", parts:[
+          "The voice ",
+          {t:"sounds exactly like your child",f:true,r:"AI can clone a voice from a few seconds of social-media audio. Sounding right proves nothing anymore."},
+          ', but the line is "bad" so you can\'t ask much.'
+        ]}
+      ]}
+    ],
+    expl:"An AI <strong>voice-clone</strong> emergency scam. The cloned voice is bait; the tells are the <strong>gift-card demand</strong>, the push to <strong>keep it secret</strong>, and the <strong>rush</strong>. Hang up and call your family member back on their known number. Agree a family 'safe word' for real emergencies."
+  },
+
+  { ch:"web", from:"City Parking — scan to pay", sub:"Sticker on the meter",
+    isScam:true, type:"QR phishing (quishing)",
+    body:[
+      "A ",
+      {t:"QR-code sticker is pasted over the meter's printed instructions",f:true,r:"A sticker slapped on top of official signage is the hallmark of QR phishing ('quishing')."},
+      ". You scan it and a page opens:",
+      {urlbar:true, parts:[
+        {t:"cityparking-pay.co/meter?ref=8831",f:true,r:"Not the city's real .gov domain. QR codes hide the URL until you scan — always check where it landed."}
+      ]},
+      "It asks for your plate and ",
+      {t:"full card details on a page with no official city branding",f:false,r:"Correct instinct, but branding is easy to copy — judge by the domain, not the logo."},
+      ", and ",
+      {t:"a 'convenience account' password to reuse next time",f:true,r:"Collecting a reusable password lets them test it on your other accounts (credential stuffing)."},
+      "."
+    ],
+    expl:"Quishing. A <strong>QR sticker</strong> over real signage sends you to a <strong>fake domain</strong> that harvests your card and a <strong>reusable password</strong>. Pay at official meters/apps you find yourself — never trust a stuck-on code."
+  },
+
+  { ch:"chat", from:"Sophia", sub:"Dating app → moved to chat app",
+    isScam:true, type:"Romance / pig-butchering",
+    body:[
+      {bubble:true,them:true,parts:[
+        "I feel like I can really talk to you ❤️ ",
+        {t:"after only a few days",f:true,r:"'Love bombing' — intense affection very fast builds trust before any real knowledge of you."}
+      ]},
+      {bubble:true,them:true,parts:[
+        "My uncle taught me a ",
+        {t:"private crypto platform that returns 8% a week",f:true,r:"Guaranteed, outsized, weekly returns don't exist. This is the 'fattening' stage of pig-butchering."},
+        ". I'll guide you — ",
+        {t:"start with just $200",f:true,r:"A small first 'win' (which they let you withdraw) is bait to get you to deposit far more later."}
+      ]},
+      {bubble:true,them:true,parts:[
+        "Let's keep it between us 😊 ",
+        {t:"don't mention it to your bank, they'll be jealous",f:true,r:"Telling you to hide it from your bank is a flashing warning sign — banks block this exact scam."}
+      ]}
+    ],
+    expl:"Pig-butchering. <strong>Fast affection</strong>, a <strong>secret platform</strong> with impossible <strong>weekly returns</strong>, and 'don't tell your bank' — the money and 'Sophia' both vanish once you deposit big. Never invest on a stranger's say-so."
+  },
+
+  { ch:"popup", from:"⚠ SECURITY ALERT", sub:"Full-screen browser pop-up",
+    isScam:true, type:"Fake tech support",
+    body:[
+      {popup:true, bar:"Windows Defender — Threat detected", parts:[
+        "Your PC is ",
+        {t:"infected with 5 viruses",f:true,r:"A web page can't scan your computer. Any site claiming to detect viruses is lying."},
+        ". Do NOT turn off your computer.",{br:true},
+        {t:"Call Microsoft support now: 1-800-555-0199",f:true,r:"Real OS warnings never show a phone number. This routes you to a scammer who'll ask for remote access."},
+        {br:true},
+        "A ",
+        {t:"loud alarm plays and the page blocks the back button",f:true,r:"Fear tactics + trapping you on the page. Just force-close the tab."}
+      ]}
+    ],
+    expl:"A fake tech-support pop-up. <strong>Web pages can't scan for viruses</strong>, real alerts have <strong>no phone number</strong>, and the <strong>alarm + locked tab</strong> are theatre. Close the tab (or force-quit the browser). Never call the number or allow remote access."
+  },
+
+  { ch:"email", from:"TalentBridge Recruiting", sub:"careers@talentbridge-hiring.work",
+    isScam:true, type:"Too-good job offer",
+    body:[
+      {sub:"You've been selected — $650/day, work from home"},
+      "Congratulations! Based on your profile you're hired for a ",
+      {t:"flexible role, no interview needed",f:true,r:"A job with pay but no interview, no application, and no real description is a lure."},
+      ".",{br:true},
+      "Your first task: we'll ",
+      {t:"send you a check to deposit, then buy equipment with it",f:true,r:"Fake-check 'overpayment' — the check bounces days later and you've already wired their money. Classic money-mule setup."},
+      ".",{br:true},
+      "To onboard, share your ",
+      {t:"bank login and a photo of your ID",f:true,r:"No employer needs your bank password. This harvests your identity and account."},
+      " via this ",
+      {t:"form hosted on a free file-sharing link",f:true,r:"Legit HR uses company systems, not random free links."},
+      "."
+    ],
+    expl:"A money-mule / fake-check job scam. <strong>No interview</strong>, a <strong>'deposit this check'</strong> task, and a request for your <strong>bank login + ID</strong> are unmistakable. Real jobs never pay you to move money or ask for your bank password."
+  },
+
+  { ch:"invoice", from:"Acme Supplies — Accounts", sub:"Re: Invoice #40291 (overdue)",
+    isScam:true, type:"Invoice / payment-change (BEC)",
+    body:[
+      {sub:"Updated remittance details — please action today"},
+      "Hi, following up on invoice #40291. Please note we've ",
+      {t:"changed our bank account",f:true,r:"A sudden bank-detail change on an existing invoice is the #1 sign of Business Email Compromise."},
+      " — send the $18,400 to the new IBAN below ",
+      {t:"today to avoid a late fee",f:true,r:"Urgency added to a payment-detail change pressures staff to pay before verifying."},
+      ".",{br:true},
+      "Reply-to is ",
+      {t:"accounts@acme-supplies.co (note: not .com)",f:true,r:"Reply address on a lookalike domain — the attacker spoofed a real supplier."},
+      ".",{br:true},
+      {t:"Our usual contact is away, so email only",f:true,r:"Blocking the phone channel stops you from verifying the change by voice."}
+    ],
+    expl:"Business Email Compromise. A real-looking supplier <strong>changes bank details</strong>, adds <strong>urgency</strong>, uses a <strong>lookalike domain</strong>, and <strong>discourages a phone check</strong>. Always confirm any payment-detail change by calling a known number — never one from the email."
+  },
+
+  { ch:"sms", from:"NorthBay Fraud", sub:"Text, then a call",
+    isScam:true, type:"Bank / OTP interception",
+    body:[
+      {bubble:true,parts:[
+        "NorthBay: did you try to send $900 to 'J. Marks'? Reply N if not. ",
+        "A moment later your phone rings and the 'fraud team' says: ",
+        {t:"to cancel it, read me the 6-digit code we just texted you",f:true,r:"The code is YOUR login/approval code. Reading it out lets them into your account or approves THEIR payment."}
+      ]},
+      {bubble:true,parts:[
+        "They ",
+        {t:"already know your name and last 4 card digits",f:false,r:"Reassuring-sounding, but that info leaks in breaches constantly. Knowing it does NOT prove they're your bank."},
+        ", and ask you to ",
+        {t:"move your money to a 'safe account' they name",f:true,r:"Your bank will never ask you to move money to another account. The 'safe account' is theirs."}
+      ]}
+    ],
+    expl:"OTP interception + 'safe account' scam. The real tell is simple: <strong>never read a one-time code to anyone</strong>, and <strong>no bank moves your money to a 'safe account'</strong>. Knowing your name/last-4 proves nothing. Hang up and call the number on your card."
+  },
+
+  { ch:"chat", from:"Buyer — 'Daniel'", sub:"Marketplace message",
+    isScam:true, type:"Marketplace overpayment",
+    body:[
+      {bubble:true,them:true,parts:[
+        "I'll take the sofa! I'm sending my ",
+        {t:"courier to collect — but I'll pay first",f:true,r:"Insisting on paying before collection, sight unseen, sets up the overpayment trick."}
+      ]},
+      {bubble:true,them:true,parts:[
+        "Oops, my assistant ",
+        {t:"accidentally sent $900 instead of $300",f:true,r:"The 'accidental overpayment' is the whole scam. The original payment is fake or will be reversed."},
+        ". Can you ",
+        {t:"refund the extra $600 to this account",f:true,r:"You send real money back; their 'payment' never clears. You're out $600."},
+        "?"
+      ]},
+      {bubble:true,them:true,parts:[
+        "Please hurry, ",
+        {t:"the courier is already on the way",f:true,r:"Manufactured urgency so you refund before the original payment is confirmed."}
+      ]}
+    ],
+    expl:"The overpayment scam. An '<strong>accidental</strong>' <strong>overpayment</strong> + a request to <strong>refund the difference</strong> + <strong>urgency</strong>. Their payment is fake or reversible; your refund is real. Only refund money you can see has truly cleared into your account."
+  },
+
+  /* -------- LEGIT scenarios (3) -------- */
+  { ch:"sms", from:"DPD Delivery", sub:"Text message",
+    isScam:false, type:"Legit — delivery update",
+    body:[
+      {bubble:true,parts:[
+        "Your DPD parcel (order ",
+        {t:"#A4471 — the one you ordered Tuesday",f:false,r:"It references YOUR specific order that you were expecting — a good sign, not a red flag."},
+        ") is out for delivery today between 2–4pm.",{br:true},
+        {t:"No action or payment needed",f:false,r:"It asks for nothing — no fee, no link to log in, no urgency. Legit updates are informational."},
+        ". Track in the DPD app. Reply HELP for options."
+      ]}
+    ],
+    expl:"This one is <strong>safe</strong>. It names an <strong>order you actually placed</strong>, asks for <strong>no money or login</strong>, and points you to the official app rather than a link. Nothing to tap — a clean, legitimate update."
+  },
+
+  { ch:"email", from:"NorthBay Savings", sub:"alerts@northbay.com",
+    isScam:false, type:"Legit — genuine bank alert",
+    body:[
+      {sub:"A new payee was added to your account"},
+      "Hi Jordan, you added a new payee (",
+      {t:"'Rent — M. Alvarez'",f:false,r:"It describes an action you'd recognise, with a specific detail — reassuring, not alarming."},
+      ") today at 3:14pm.",{br:true},
+      "If this was you, no action is needed. ",
+      {t:"If not, call the number on the back of your card",f:false,r:"It sends you to the number on YOUR card — not a link or a number in the email. This is exactly right."},
+      ".",{br:true},
+      {t:"We will never ask for your password or a code by email",f:false,r:"A genuine security reminder. Scammers ask for codes; real banks tell you they never will."}
+    ],
+    expl:"<strong>Safe.</strong> It confirms an action you'd recognise, contains <strong>no link to click</strong>, directs you to the <strong>number on your card</strong>, and reminds you it will never ask for a code. This is what a real bank alert looks like."
+  },
+
+  { ch:"email", from:"Loopline App", sub:"no-reply@loopline.com",
+    isScam:false, type:"Legit — password reset you asked for",
+    body:[
+      {sub:"Reset your password"},
+      "You (or someone) requested a password reset ",
+      {t:"a minute ago from your usual device",f:false,r:"It matches something you JUST did yourself — expected and specific."},
+      ".",{br:true},
+      "The reset link ",
+      {t:"expires in 30 minutes and can only be used once",f:false,r:"A short-lived, single-use reset link is a normal security feature — not pressure to hand over money."},
+      ".",{br:true},
+      {t:"Didn't request this? Ignore this email — nothing changes",f:false,r:"Giving you a safe 'do nothing' option is the opposite of a scam's forced urgency."},
+      "."
+    ],
+    expl:"<strong>Safe</strong> — if you just asked for it. It matches an action <strong>you initiated</strong>, the <strong>expiry is a normal security measure</strong>, and the 'ignore it if it wasn't you' option is reassuring. The only catch: never click a reset you didn't request."
+  }
+];
+
+/* ============================================================ */
+const $ = s => document.querySelector(s);
+const screens = {home:$("#s-home"), round:$("#s-round"), result:$("#s-result")};
+function show(name){
+  Object.values(screens).forEach(s=>s.classList.remove("active"));
+  screens[name].classList.add("active");
+  window.scrollTo({top:0,behavior:"instant"in document.documentElement.style?"instant":"auto"});
+}
+
+const ROUNDS = 8;
+let game = null;
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function pickRound(){
+  // ensure a mix: at least 2 legit and the rest scam, across varied channels
+  const legit = shuffle(POOL.filter(s=>!s.isScam));
+  const scam  = shuffle(POOL.filter(s=> s.isScam));
+  const nLegit = 2 + (Math.random()<.5?1:0);        // 2–3 legit
+  const chosen = legit.slice(0,nLegit).concat(scam.slice(0,ROUNDS-nLegit));
+  return shuffle(chosen);
+}
+
+function newGame(){
+  game = {deck:pickRound(), i:0, score:0, streak:0, maxStreak:0,
+          verdictsRight:0, flagsFound:0, flagsTotal:0, locked:false, sel:new Set()};
+  $("#r-tot").textContent = game.deck.length;
+  renderRound();
+  show("round");
+}
+
+/* ---- render one round --------------------------------------------------- */
+let tokenEls = []; // {el, flag, r, idx}
+function renderRound(){
+  const sc = game.deck[game.i];
+  game.sel = new Set();
+  game.locked = false;
+  tokenEls = [];
+
+  $("#r-cur").textContent = game.i+1;
+  $("#prog-bar").style.width = (game.i/game.deck.length*100)+"%";
+
+  const streakEl = $("#streak");
+  if(game.streak>=2){streakEl.classList.remove("hide");$("#streak-n").textContent=game.streak;}
+  else streakEl.classList.add("hide");
+
+  const ch = CH[sc.ch];
+  const icWrap = $("#chan-ic");
+  icWrap.style.background = ch.bg;
+  icWrap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+ch.ic+'</svg>';
+  $("#chan-from").textContent = sc.from;
+  $("#chan-sub").textContent = sc.sub;
+  $("#chan-tag").textContent = ch.tag;
+
+  const msg = $("#msg");
+  msg.innerHTML = "";
+  let tokIdx = 0;
+
+  // builder that walks a parts array into a container
+  function build(container, parts){
+    parts.forEach(p=>{
+      if(typeof p === "string"){ container.appendChild(document.createTextNode(p)); return; }
+      if(p.br){ container.appendChild(document.createElement("br")); return; }
+      if(p.sub!==undefined){ const e=document.createElement("span"); e.className="subject"; e.textContent=p.sub; container.appendChild(e); return; }
+      if(p.sig!==undefined){ const e=document.createElement("p"); e.className="sig"; e.textContent=p.sig; container.appendChild(e); return; }
+      if(p.bubble){ const b=document.createElement("div"); b.className="bubble"+(p.them?" them":""); build(b,p.parts); container.appendChild(b); return; }
+      if(p.urlbar){ const u=document.createElement("div"); u.className="urlbar";
+        u.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007 0l2-2a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-2 2a5 5 0 007 7l1-1"/></svg>';
+        const span=document.createElement("span"); build(span,p.parts); u.appendChild(span); container.appendChild(u); return; }
+      if(p.popup){ const pop=document.createElement("div"); pop.className="popup";
+        const bar=document.createElement("div"); bar.className="bar";
+        bar.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 9v4M12 17h.01M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>'+(p.bar||"Alert");
+        const bd=document.createElement("div"); bd.className="bd"; build(bd,p.parts);
+        pop.appendChild(bar); pop.appendChild(bd); container.appendChild(pop); return; }
+      if(p.transcript){ const t=document.createElement("div"); t.className="transcript";
+        p.lines.forEach(ln=>{ const row=document.createElement("div"); row.className="line";
+          const who=document.createElement("span"); who.className="who"; who.textContent=ln.who;
+          const txt=document.createElement("span"); build(txt,ln.parts);
+          row.appendChild(who); row.appendChild(txt); t.appendChild(row); });
+        container.appendChild(t); return; }
+      // tappable token (has .t and .f defined)
+      if(p.t!==undefined){
+        const e=document.createElement("span");
+        e.className="tok"; e.textContent=p.t;
+        e.setAttribute("role","button");
+        e.setAttribute("tabindex","0");
+        e.setAttribute("aria-pressed","false");
+        e.setAttribute("aria-label","Suspicious phrase: "+p.t+". Activate to flag.");
+        const rec={el:e, flag:!!p.f, r:p.r, idx:tokIdx++};
+        tokenEls.push(rec);
+        const toggle=()=>{
+          if(game.locked) return;
+          const on = e.getAttribute("aria-pressed")==="true";
+          e.setAttribute("aria-pressed", on?"false":"true");
+          if(on) game.sel.delete(rec.idx); else game.sel.add(rec.idx);
+          $("#sel-n").textContent = game.sel.size;
+        };
+        e.addEventListener("click",toggle);
+        e.addEventListener("keydown",ev=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); toggle(); }});
+        container.appendChild(e);
+        return;
+      }
+      // fallback plain
+      if(p.text!==undefined) container.appendChild(document.createTextNode(p.text));
+    });
+  }
+  build(msg, sc.body);
+
+  $("#sel-n").textContent = "0";
+  $("#fb-mount").innerHTML = "";
+  $("#verdicts").style.display = "";
+  $("#hint").style.display = "";
+  $("#v-safe").disabled=false; $("#v-scam").disabled=false;
+}
+
+/* ---- lock in a verdict -------------------------------------------------- */
+function answer(saidScam){
+  if(game.locked) return;
+  game.locked = true;
+  const sc = game.deck[game.i];
+  const verdictRight = (saidScam === sc.isScam);
+
+  const realFlags = tokenEls.filter(t=>t.flag);
+  const foundFlags = realFlags.filter(t=>game.sel.has(t.idx));
+  const falseAlarms = tokenEls.filter(t=>!t.flag && game.sel.has(t.idx));
+
+  game.flagsTotal += realFlags.length;
+  game.flagsFound += foundFlags.length;
+
+  // scoring (non-punitive: never below 0 for the round)
+  let pts = 0;
+  if(verdictRight) pts += 100;
+  pts += foundFlags.length * 40;
+  pts -= falseAlarms.length * 10;          // gentle nudge, not a big hit
+  if(verdictRight && realFlags.length>0 && foundFlags.length===realFlags.length && falseAlarms.length===0) pts += 50; // perfect bonus
+  if(verdictRight && realFlags.length===0 && falseAlarms.length===0) pts += 30; // clean legit read
+  pts = Math.max(0, pts);
+
+  if(verdictRight){ game.verdictsRight++; game.streak++; if(game.streak>game.maxStreak) game.maxStreak=game.streak; }
+  else game.streak = 0;
+  const mult = 1 + Math.min(game.streak-1,5)*0.1;         // up to 1.5x on a streak
+  if(verdictRight && game.streak>1) pts = Math.round(pts*mult);
+  game.score += pts;
+
+  // reveal token states
+  $("#v-safe").disabled=true; $("#v-scam").disabled=true;
+  tokenEls.forEach(t=>{
+    t.el.setAttribute("tabindex","-1");
+    const picked = game.sel.has(t.idx);
+    if(t.flag && picked) t.el.className="tok r-hit";
+    else if(t.flag && !picked) t.el.className="tok r-miss";
+    else if(!t.flag && picked) t.el.className="tok r-false";
+    else t.el.className="tok r-off";
+  });
+
+  renderFeedback({sc, verdictRight, saidScam, realFlags, foundFlags, falseAlarms, pts, mult});
+}
+
+function renderFeedback(o){
+  const {sc, verdictRight, saidScam, realFlags, foundFlags, falseAlarms, pts, mult} = o;
+  $("#hint").style.display="none";
+  $("#verdicts").style.display="none";
+
+  const good = verdictRight;
+  const mount = $("#fb-mount");
+  const correctWord = sc.isScam ? "Scam" : "Safe";
+  let verdictMsg;
+  if(verdictRight) verdictMsg = sc.isScam ? "Correct — this is a scam." : "Correct — this one is safe.";
+  else verdictMsg = sc.isScam ? "It was a scam." : "Actually, this was safe.";
+
+  const chips = [];
+  chips.push(`<span class="chip pts">+${pts} pts${(verdictRight&&game.streak>1)?` · ${mult.toFixed(1)}×`:""}</span>`);
+  if(realFlags.length>0) chips.push(`<span class="chip"><b>${foundFlags.length}/${realFlags.length}</b> red flags found</span>`);
+  if(falseAlarms.length>0) chips.push(`<span class="chip">${falseAlarms.length} false alarm${falseAlarms.length>1?"s":""}</span>`);
+  if(verdictRight && game.streak>=2) chips.push(`<span class="chip">🔥 streak ${game.streak}</span>`);
+
+  const last = game.i === game.deck.length-1;
+  mount.innerHTML = `
+    <div class="fb ${good?"good":"bad"}" role="region" aria-label="Result">
+      <div class="head">
+        <span class="badge">${good
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'}</span>
+        <div class="verdict-line">${verdictMsg}<small>${sc.type}</small></div>
+      </div>
+      <div class="scoreline">${chips.join("")}</div>
+      <p class="expl">${sc.expl}</p>
+      <button class="btn btn-primary" id="next" type="button" style="margin-top:14px">
+        ${last?"See your results":"Next message"}
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>`;
+  const nextBtn = $("#next");
+  nextBtn.addEventListener("click", ()=>{
+    if(last){ finish(); }
+    else { game.i++; renderRound(); }
+  });
+  nextBtn.focus();
+}
+
+/* ---- results ------------------------------------------------------------ */
+function rankFor(scorePct){
+  if(scorePct>=0.9) return ["Scam Slayer","Almost nothing gets past you. You'd make a scammer quit the business."];
+  if(scorePct>=0.75) return ["Sharp Eye","Strong instincts — you caught the tricks that fool most people."];
+  if(scorePct>=0.55) return ["Getting Wary","A solid radar. A few clever ones slipped by — now you know the patterns."];
+  if(scorePct>=0.35) return ["In Training","You spotted some. The red-flag habits here will save you real money."];
+  return ["Easy Target","Good news: every scam you just saw is one you'll now recognise. Run it again."];
+}
+
+function finish(){
+  $("#prog-bar").style.width="100%";
+  const deck = game.deck;
+  const maxVerdict = deck.length*100;
+  const maxFlags = game.flagsTotal*40;
+  const theoretical = maxVerdict + maxFlags + deck.length*50; // rough ceiling
+  const pct = Math.max(0, Math.min(1, game.score / Math.max(1, (maxVerdict + maxFlags))));
+  const [rank, sub] = rankFor(pct);
+
+  $("#rank").textContent = rank;
+  $("#rank-sub").textContent = sub;
+  $("#r-score").textContent = game.score.toLocaleString();
+  $("#r-acc").textContent = Math.round(game.verdictsRight/deck.length*100)+"%";
+  $("#r-flags").textContent = game.flagsFound+"/"+game.flagsTotal;
+
+  drawCard(rank);
+  show("result");
+  $("#dl").focus();
+}
+
+/* ---- share card (canvas PNG) ------------------------------------------- */
+function drawCard(rank){
+  const cv = $("#share-canvas");
+  const ctx = cv.getContext("2d");
+  const W=1080,H=1080;
+  // bg gradient
+  const g = ctx.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,"#0b1226"); g.addColorStop(.5,"#0a0e1a"); g.addColorStop(1,"#0d1a24");
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  // glow blobs
+  function blob(x,y,r,c){ const rg=ctx.createRadialGradient(x,y,0,x,y,r); rg.addColorStop(0,c); rg.addColorStop(1,"rgba(0,0,0,0)"); ctx.fillStyle=rg; ctx.fillRect(0,0,W,H); }
+  blob(880,120,520,"rgba(86,199,255,.22)");
+  blob(120,220,460,"rgba(155,140,255,.20)");
+  blob(540,1060,520,"rgba(62,233,198,.16)");
+  // border
+  ctx.strokeStyle="rgba(255,255,255,.08)"; ctx.lineWidth=2; roundRect(ctx,24,24,W-48,H-48,40); ctx.stroke();
+
+  ctx.textAlign="left";
+  // brand
+  ctx.fillStyle="#3ee9c6";
+  roundRect(ctx,80,92,70,70,20); ctx.fill();
+  ctx.fillStyle="#0a2a24"; ctx.font="700 40px ui-sans-serif,system-ui,sans-serif";
+  ctx.textBaseline="middle"; ctx.fillText("🛡",94,130);
+  ctx.textBaseline="alphabetic";
+  ctx.fillStyle="#eef2fb"; ctx.font="700 38px ui-sans-serif,system-ui,sans-serif";
+  ctx.fillText("Spot the Scam",172,128);
+  ctx.fillStyle="#9fabcb"; ctx.font="500 26px ui-sans-serif,system-ui,sans-serif";
+  ctx.fillText("by Swift Bot Labs",172,162);
+
+  // rank
+  ctx.fillStyle="#9fabcb"; ctx.font="600 30px ui-sans-serif,system-ui,sans-serif";
+  ctx.fillText("MY RANK", 80, 300);
+  const rg2=ctx.createLinearGradient(80,0,760,0); rg2.addColorStop(0,"#3ee9c6"); rg2.addColorStop(.6,"#56c7ff"); rg2.addColorStop(1,"#9b8cff");
+  ctx.fillStyle=rg2; ctx.font="800 92px ui-sans-serif,system-ui,sans-serif";
+  wrapText(ctx, rank, 80, 390, W-160, 96);
+
+  // big score
+  ctx.fillStyle="#eef2fb"; ctx.font="800 190px ui-sans-serif,system-ui,sans-serif";
+  ctx.fillText(game.score.toLocaleString(), 76, 660);
+  ctx.fillStyle="#9fabcb"; ctx.font="600 34px ui-sans-serif,system-ui,sans-serif";
+  ctx.fillText("POINTS", 86, 710);
+
+  // stat tiles
+  const tiles=[
+    ["Verdicts", Math.round(game.verdictsRight/game.deck.length*100)+"%"],
+    ["Red flags", game.flagsFound+"/"+game.flagsTotal],
+    ["Best streak", "🔥 "+game.maxStreak]
+  ];
+  const tw=(W-160-2*30)/3;
+  tiles.forEach((t,i)=>{
+    const x=80+i*(tw+30), y=780, h=170;
+    ctx.fillStyle="rgba(255,255,255,.05)"; roundRect(ctx,x,y,tw,h,24); ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.09)"; ctx.lineWidth=2; roundRect(ctx,x,y,tw,h,24); ctx.stroke();
+    ctx.textAlign="center";
+    ctx.fillStyle="#3ee9c6"; ctx.font="800 56px ui-sans-serif,system-ui,sans-serif";
+    ctx.fillText(t[1], x+tw/2, y+86);
+    ctx.fillStyle="#9fabcb"; ctx.font="600 26px ui-sans-serif,system-ui,sans-serif";
+    ctx.fillText(t[0].toUpperCase(), x+tw/2, y+130);
+    ctx.textAlign="left";
+  });
+
+  // footer
+  ctx.textAlign="center";
+  ctx.fillStyle="#7e8bad"; ctx.font="600 30px ui-sans-serif,system-ui,sans-serif";
+  ctx.fillText("Can you beat me? Train your eye at Spot the Scam.", W/2, 1012);
+  ctx.textAlign="left";
+}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function wrapText(ctx,text,x,y,maxW,lh){const words=text.split(" ");let line="",yy=y;for(const w of words){const t=line+w+" ";if(ctx.measureText(t).width>maxW&&line){ctx.fillText(line.trim(),x,yy);line=w+" ";yy+=lh;}else line=t;}ctx.fillText(line.trim(),x,yy);}
+
+function downloadCard(){
+  const cv=$("#share-canvas");
+  const done=(blob)=>{
+    if(!blob){ toast("Could not create image"); return; }
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url; a.download="spot-the-scam-result.png";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    toast("Result card saved 🛡");
+  };
+  if(cv.toBlob) cv.toBlob(done,"image/png");
+  else { // very old fallback
+    const a=document.createElement("a"); a.href=cv.toDataURL("image/png"); a.download="spot-the-scam-result.png"; a.click(); toast("Result card saved 🛡");
+  }
+}
+
+let toastT;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2200); }
+
+/* ---- wiring ------------------------------------------------------------- */
+$("#start").addEventListener("click", newGame);
+$("#again").addEventListener("click", newGame);
+$("#dl").addEventListener("click", downloadCard);
+$("#v-safe").addEventListener("click", ()=>answer(false));
+$("#v-scam").addEventListener("click", ()=>answer(true));
+
+// keyboard shortcuts on the round screen
+document.addEventListener("keydown", e=>{
+  if(!screens.round.classList.contains("active")) return;
+  if(game && game.locked) return;
+  const tag=(e.target.tagName||"").toLowerCase();
+  if(tag==="span") return; // let token handle its own keys
+  if(e.key==="s"||e.key==="S"){ answer(false); }
+  else if(e.key==="k"||e.key==="K"){ answer(true); }
+});
+
+// surface any runtime error visibly during testing (also helps judges)
+window.addEventListener("error", e=>{ try{toast("⚠ "+e.message);}catch(_){} });
+</script>
+</body>
+</html>
